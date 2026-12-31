@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#08071a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zibloo">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; manifest-src 'self'">
+<title>Zibloo</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="titlebar">
+  <button id="menuBtn" aria-label="Ordner und Dateien" title="Ordner und Dateien">☰</button>
+  <img id="tbIcon" src="assets/icon.png" alt="" draggable="false">
+  <div id="crumb"></div>
+  <div id="tbActions">
+    <button id="open" title="Bild öffnen"><span class="long">Bild öffnen…</span><span class="short">＋ Bild</span></button>
+    <button id="copy" title="Ergebnis als Bild kopieren (Strg+C)">In Zwischenablage</button>
+    <button id="save" class="primary" title="Als PNG speichern (Strg+S)">Als PNG</button>
+  </div>
+  <input type="file" id="file" accept="image/*" multiple class="hidden">
+  <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+</header>
+<div id="main">
+  <aside id="side">
+    <div id="brand"><img src="assets/wordmark.png" alt="Zibloo" draggable="false"></div>
+    <div id="tabs">
+      <button data-pan="panMini">Übersicht</button>
+      <button data-pan="panEx" class="on">Explorer</button>
+    </div>
+    <div class="pan" id="panMini"><div id="miniBox"><canvas id="mini"></canvas></div></div>
+    <div class="pan on" id="panEx">
+      <div class="extools">
+        <button id="newFolder" title="Neuer Ordner im ausgewählten Ordner">＋ Ordner</button>
+        <button id="newFile" title="Neue Datei im ausgewählten Ordner">＋ Datei</button>
+      </div>
+      <div id="tree"></div>
+      <div id="exFoot">
+        <div class="row">
+          <button id="bkSave" title="Alle Ordner und Dateien als Sicherungsdatei speichern">⤓ Sichern</button>
+          <button id="bkLoad" title="Sicherungsdatei laden">⤒ Laden</button>
+        </div>
+        <div class="row hidden" id="folderRow">
+          <button id="showFolder" title="Öffnet Dokumente\Zibloo im Windows-Explorer – dort liegen deine Ordner und Dateien">Ordner in Windows öffnen</button>
+        </div>
+        <div id="status">Lade…</div>
+      </div>
+    </div>
+  </aside>
+  <section id="work">
+    <div id="bar" class="bar">
+      <div class="grp">
+        <button data-tool="select" title="Auswählen / Verschieben (V)">↖ Auswählen</button>
+        <button data-tool="marker" title="Textmarker (M)">▌Marker</button>
+        <button data-tool="pen" title="Stift (S)">✎ Stift</button>
+        <button data-tool="text" title="Text (T)">T Text</button>
+      </div>
+      <div class="grp" id="swatches"></div>
+      <div class="grp">
+        <span class="lab">Größe</span>
+        <input type="range" id="size" min="1" max="80">
+        <span id="sizeVal"></span>
+      </div>
+      <div class="grp">
+        <button id="undo" title="Rückgängig (Strg+Z)">↶</button>
+        <button id="redo" title="Wiederholen (Strg+Y)">↷</button>
+        <button id="del" title="Ausgewähltes löschen (Entf)">Löschen</button>
+        <button id="clear" title="Ganze Datei leeren">Alles leeren</button>
+        <button id="grid" class="on" title="Kästchengitter ein/aus (G)">▦ Gitter</button>
+        <button id="themeBtn" title="Papierfarbe wechseln: Dunkel → Grau → Hell (exportiert wird immer auf weißem Papier)">◐ Papier</button>
+      </div>
+      <div class="grp" id="ask" data-mode="ask">
+        <div id="askBox">
+          <span id="askIcon" aria-hidden="true"></span>
+          <input type="text" id="askIn" placeholder="Ask Zibloo" maxlength="2000" spellcheck="false" autocomplete="off">
+          <button id="askSwap" aria-label="Zwischen „Ask Zibloo“ und „Search in Zibloo“ wechseln">⇄</button>
+        </div>
+        <button id="askGo" class="primary">Go</button>
+      </div>
+    </div>
+    <div id="bar2" class="bar">
+      <div class="grp" id="fmt">
+        <span class="lab opt">Text</span>
+        <button id="fH1" title="Überschrift 1 – für den ausgewählten Text oder den nächsten neuen Text">Ü1</button>
+        <button id="fH2" title="Überschrift 2">Ü2</button>
+        <button id="fH3" title="Überschrift 3">Ü3</button>
+        <button id="fU" title="Unterstrichen (Strg+U)">U</button>
+        <button id="fList" title="Checkliste: jede Zeile bekommt ein Kästchen zum Abhaken">☑ Checkliste</button>
+        <span class="sep"></span>
+        <button id="fAL" class="al" title="Linksbündig"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.3h8M2 9.7h12M2 13h8"/></svg></button>
+        <button id="fAC" class="al" title="Zentriert"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4 6.3h8M2 9.7h12M4 13h8"/></svg></button>
+        <button id="fAR" class="al" title="Rechtsbündig"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M6 6.3h8M2 9.7h12M6 13h8"/></svg></button>
+        <span class="sep"></span>
+        <button id="dictate" title="Diktieren (Strg+D) – sprich einfach los. Befehle: „Zibloo Checkliste“, „Zibloo Idee“, „Zibloo Text“, „neue Zeile“, „Zibloo Stopp“"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2.5"/></svg><span>Diktieren</span></button>
+      </div>
+      <div class="grp">
+        <span class="lab opt">Formen</span>
+        <button data-tool="rect" title="Kasten (K) – klicken oder aufziehen">▭ Kasten</button>
+        <button data-tool="ellipse" title="Ellipse (E)">◯ Ellipse</button>
+        <button data-tool="note" title="Haftnotiz (N)">▤ Haftnotiz</button>
+        <button data-tool="connect" title="Verbinden (L): von einer Form zur anderen ziehen">↗ Verbinden</button>
+      </div>
+      <div class="grp">
+        <span class="lab opt">Organigramm</span>
+        <button id="orgChild" title="Untergeordneten Kasten anlegen (Tab)">＋ Untergeordnet</button>
+        <button id="orgSib" title="Gleichrangigen Kasten anlegen (Enter)">＋ Gleichrangig</button>
+        <button id="orgLayout" title="Organigramm ordentlich ausrichten">⇅ Ordnen</button>
+      </div>
+      <div class="grp">
+        <span class="lab opt">Brainstorming</span>
+        <button id="idea" title="Neue Idee rund um die ausgewählte Form (I)">✺ Neue Idee</button>
+      </div>
+    </div>
+    <div id="wrap">
+      <canvas id="c"></canvas>
+      <div id="hint">
+        <img src="assets/icon.png" alt="" draggable="false">
+        <span>Foto kopieren und hier <b>Strg+V</b> drücken</span>
+        <small>oder Bild hierher ziehen · Kästen &amp; Haftnotizen in der zweiten Leiste · Scrollen = Ansicht verschieben</small>
+      </div>
+      <div id="askPanel" class="hidden">
+        <div id="askHead"><span id="askTitle"></span><button id="askClose" title="Schließen (Esc)">✕</button></div>
+        <div id="askBody"></div>
+        <div id="askFoot"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="backdrop"></div>
+<div id="toast"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
